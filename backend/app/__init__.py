@@ -1,0 +1,1 @@
+"""GetFit FastAPI backend package."""
