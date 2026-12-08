@@ -16,7 +16,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     refresh_token_expire_days: int = 30
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://localhost,http://localhost,capacitor://localhost"
+    )
     open_food_facts_base_url: str = "https://world.openfoodfacts.org"
     vision_provider: str = "mock"
     gemini_api_key: str = ""

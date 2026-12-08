@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GetFit</string>
+    <string name="title_activity_main">GetFit</string>
+    <string name="package_name">com.getfit.app</string>
+    <string name="custom_url_scheme">com.getfit.app</string>
+</resources>

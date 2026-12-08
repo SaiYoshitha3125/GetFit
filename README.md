@@ -75,6 +75,28 @@ npm run dev
 
 Vite proxies `/api/*` directly to `http://localhost:8000`. Open `http://localhost:5173` on desktop or mobile (or install as a PWA from Chrome/Safari).
 
+#### 3. Android Studio (Native `.apk` via Capacitor)
+
+GetFit includes a ready-to-open Capacitor Android project in `frontend/android/`:
+
+```bash
+# 1. Start the FastAPI backend on your PC (bound to 0.0.0.0 if testing over Wi-Fi)
+cd backend
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 0.0.0.0 --port 8000
+
+# 2. Rebuild web assets & sync into Android project whenever you edit frontend code
+cd frontend
+npm run android:sync
+
+# 3. Open in Android Studio (or File -> Open -> getfit/frontend/android)
+npm run android:open
+```
+
+- **Android Emulator:** Connects automatically to `http://10.0.2.2:8000` by default.
+- **Physical Android Phone (USB):** Run `adb reverse tcp:8000 tcp:8000`, then tap **API Server** on the GetFit login screen and set `http://localhost:8000`.
+- **Physical Android Phone (Same Wi-Fi):** Tap **API Server** on the login screen and set `http://<YOUR_PC_IP>:8000`.
+- **Camera Features:** `CAMERA` permission is declared in `AndroidManifest.xml` for barcode scanning, meal photos, and on-device MediaPipe Pose form checks.
+
 ---
 
 ## Environment Variables

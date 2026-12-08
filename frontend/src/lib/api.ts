@@ -1,8 +1,40 @@
+import { Capacitor } from "@capacitor/core";
 import type { AuthResponse } from "../types/api";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
+const API_OVERRIDE_KEY = "getfit_api_base_url";
 const ACCESS_KEY = "getfit_access_token";
 const REFRESH_KEY = "getfit_refresh_token";
+
+/**
+ * Resolve the backend API origin:
+ * 1. Explicit runtime override saved in localStorage (optional Settings override)
+ * 2. Build-time VITE_API_BASE_URL (e.g. production HTTPS API or LAN IP)
+ * 3. Inside Capacitor Android native app -> default to Android Emulator host loopback (10.0.2.2:8000)
+ * 4. Standard web/PWA -> relative path "" (proxied by Vite in dev or same-origin in prod)
+ */
+export function getApiBaseUrl(): string {
+  const override = typeof localStorage !== "undefined" ? localStorage.getItem(API_OVERRIDE_KEY) : null;
+  if (override && override.trim()) {
+    return override.trim().replace(/\/+$/, "");
+  }
+  const envUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+  if (envUrl) {
+    return envUrl.replace(/\/+$/, "");
+  }
+  if (Capacitor.isNativePlatform()) {
+    return "http://10.0.2.2:8000";
+  }
+  return "";
+}
+
+export function setApiBaseUrlOverride(url: string): void {
+  const cleaned = url.trim().replace(/\/+$/, "");
+  if (cleaned) {
+    localStorage.setItem(API_OVERRIDE_KEY, cleaned);
+  } else {
+    localStorage.removeItem(API_OVERRIDE_KEY);
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -34,7 +66,7 @@ async function tryRefreshToken(): Promise<string | null> {
   const { refresh } = getStoredTokens();
   if (!refresh) return null;
   try {
-    const resp = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+    const resp = await fetch(`${getApiBaseUrl()}/api/v1/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: refresh }),
@@ -67,7 +99,7 @@ export async function apiFetch<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    response = await fetch(`${getApiBaseUrl()}${path}`, { ...options, headers });
   } catch {
     throw new ApiError("Network unavailable. Your log will be saved offline and synced later.", 0);
   }
