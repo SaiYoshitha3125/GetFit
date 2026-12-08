@@ -54,13 +54,13 @@ export function ProteinGapCard({ remainingG, refreshSignal, onLogged }: ProteinG
   };
 
   return (
-    <Card className="space-y-3 border-emerald-500/30 bg-emerald-500/5">
+    <Card className="space-y-3 border-pear/50 bg-pear/10">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-extrabold text-sm">
-          <Sparkles className="w-4 h-4 text-emerald-500" />
+        <div className="flex items-center gap-1.5 font-black text-sm">
+          <Sparkles className="w-4 h-4 text-richblack dark:text-pear" />
           <span>Close Your {Math.round(gapData.protein_remaining_g)}g Protein Gap</span>
         </div>
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 capitalize">
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-richblack text-pear capitalize">
           {gapData.diet_type.replace("_", "-")}
         </span>
       </div>
@@ -69,19 +69,19 @@ export function ProteinGapCard({ remainingG, refreshSignal, onLogged }: ProteinG
         {gapData.suggestions.map((opt) => (
           <div
             key={opt.food_name}
-            className="flex items-start justify-between gap-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+            className="flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-ceiling-card dark:bg-richblack border border-celeste dark:border-laurel/20"
           >
             <div className="space-y-0.5 min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-bold text-sm">{opt.food_name}</span>
-                <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+                <span className="font-extrabold text-sm">{opt.food_name}</span>
+                <span className="text-xs font-black px-1.5 py-0.5 rounded bg-pear text-richblack">
                   +{opt.protein_g}g P
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-laurel">
                   ({opt.recommended_servings}x · {Math.round(opt.calories)} kcal)
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{opt.reasoning}</p>
+              <p className="text-xs text-laurel">{opt.reasoning}</p>
             </div>
 
             <button
@@ -89,7 +89,7 @@ export function ProteinGapCard({ remainingG, refreshSignal, onLogged }: ProteinG
               disabled={loggingName === opt.food_name}
               onClick={() => void handleLogOption(opt)}
               aria-label={`Log ${opt.food_name}`}
-              className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold active:scale-95 transition cursor-pointer"
+              className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-2xl bg-pear hover:brightness-95 text-richblack font-black active:scale-95 transition cursor-pointer"
             >
               <Plus className="w-5 h-5" />
             </button>

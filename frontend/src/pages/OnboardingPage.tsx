@@ -71,14 +71,14 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen px-4 py-6 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen px-4 py-6 bg-ceiling dark:bg-richblack">
       <div className="max-w-lg mx-auto space-y-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-richblack dark:text-pear">
             <Sparkles className="w-3.5 h-3.5" /> Personalized Setup
           </span>
           <h1 className="text-2xl font-black tracking-tight mt-1">Set Your Daily Protein Goal</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-laurel mt-1">
             We compute a starting target in g/kg and let you adjust it anytime.
           </p>
         </div>

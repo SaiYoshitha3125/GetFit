@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   BookOpen,
+  CalendarRange,
   CloudOff,
   Dumbbell,
   Home,
@@ -9,14 +10,13 @@ import {
   RefreshCw,
   Sun,
   User as UserIcon,
-  Utensils,
 } from "lucide-react";
 import { useSync } from "../../context/SyncContext";
 import { useTheme } from "../../context/ThemeContext";
 import { isStandaloneLocalMode } from "../../lib/api";
 import { DisclaimerBanner } from "../ui/Primitives";
 
-export type NavTab = "dashboard" | "food" | "exercises" | "workouts" | "profile";
+export type NavTab = "dashboard" | "plan" | "exercises" | "workouts" | "profile" | "food";
 
 interface AppShellProps {
   activeTab: NavTab;
@@ -36,27 +36,28 @@ export function AppShell({
 
   const navItems: Array<{ id: NavTab; label: string; icon: ReactNode }> = [
     { id: "dashboard", label: "Today", icon: <Home className="w-5 h-5" /> },
-    { id: "food", label: "Food", icon: <Utensils className="w-5 h-5" /> },
-    { id: "exercises", label: "Library", icon: <BookOpen className="w-5 h-5" /> },
+    { id: "plan", label: "Plan", icon: <CalendarRange className="w-5 h-5" /> },
+    { id: "exercises", label: "Muscles", icon: <BookOpen className="w-5 h-5" /> },
     { id: "workouts", label: "Train", icon: <Dumbbell className="w-5 h-5" /> },
     { id: "profile", label: "Profile", icon: <UserIcon className="w-5 h-5" /> },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* Compact Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur">
+    <div className="min-h-screen flex flex-col bg-ceiling dark:bg-richblack text-richblack dark:text-ceiling">
+      {/* Compact Athletic Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-celeste dark:border-laurel/20 bg-ceiling/90 dark:bg-richblack/90 backdrop-blur">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-pear text-richblack font-black text-sm tracking-tighter shadow-xs">
               GF
             </span>
-            <span className="font-extrabold tracking-tight text-lg">GetFit</span>
+            <span className="font-black tracking-tight text-lg">GetFit</span>
           </div>
 
           <div className="flex items-center gap-2">
             {isStandaloneLocalMode() ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-pear/25 text-richblack dark:text-pear border border-pear/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-richblack dark:bg-pear" />
                 On-Device
               </span>
             ) : (
@@ -65,8 +66,7 @@ export function AppShell({
                   type="button"
                   onClick={() => void syncNow()}
                   disabled={!isOnline || syncing}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
-                  title={isOnline ? "Tap to sync queued offline logs" : "Offline mode active"}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-pear/20 text-richblack dark:text-pear border border-pear/40 cursor-pointer"
                 >
                   {isOnline ? (
                     <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
@@ -82,9 +82,9 @@ export function AppShell({
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-ceiling-card dark:bg-richcard border border-celeste dark:border-laurel/20 text-richblack dark:text-ceiling cursor-pointer"
             >
-              {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              {theme === "dark" ? <Sun className="w-5 h-5 text-pear" /> : <Moon className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -96,37 +96,44 @@ export function AppShell({
         <DisclaimerBanner />
       </main>
 
-      {/* One-Handed Quick Log Floating Action Button (Tap 1 of <= 3-tap food logging) */}
+      {/* One-Handed Quick Log Floating Action Button */}
       <button
         type="button"
         onClick={onQuickLogFood}
         aria-label="Quick log food"
-        className="fixed bottom-20 right-4 sm:right-[max(1rem,calc(50%-15rem))] z-40 inline-flex items-center gap-2 h-14 px-5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold shadow-lg shadow-emerald-500/25 active:scale-95 transition cursor-pointer"
+        className="fixed bottom-20 right-4 sm:right-[max(1rem,calc(50%-15rem))] z-40 inline-flex items-center gap-2 h-14 px-5 rounded-full bg-pear hover:brightness-95 text-richblack font-black shadow-lg shadow-richblack/25 dark:shadow-pear/20 active:scale-95 transition cursor-pointer"
       >
-        <Plus className="w-5 h-5 stroke-[2.5]" />
+        <Plus className="w-5 h-5 stroke-[2.75]" />
         <span>Log Food</span>
       </button>
 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur safe-bottom"
+        className="fixed bottom-0 inset-x-0 z-30 border-t border-celeste dark:border-laurel/20 bg-ceiling-card/95 dark:bg-richblack/95 backdrop-blur safe-bottom"
       >
         <div className="max-w-lg mx-auto grid grid-cols-5">
           {navItems.map((item) => {
-            const active = activeTab === item.id;
+            const active =
+              activeTab === item.id || (item.id === "dashboard" && activeTab === "food");
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] text-xs font-medium transition cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-[58px] text-[11px] font-bold transition cursor-pointer ${
                   active
-                    ? "text-emerald-600 dark:text-emerald-400 font-bold"
-                    : "text-slate-500 dark:text-slate-400"
+                    ? "text-richblack dark:text-pear"
+                    : "text-laurel"
                 }`}
               >
-                {item.icon}
+                <span
+                  className={`px-3 py-1 rounded-full transition ${
+                    active ? "bg-pear text-richblack" : ""
+                  }`}
+                >
+                  {item.icon}
+                </span>
                 <span>{item.label}</span>
               </button>
             );

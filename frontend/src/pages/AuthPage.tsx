@@ -37,16 +37,16 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-4 py-8 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col justify-center px-4 py-8 bg-ceiling dark:bg-richblack">
       <div className="max-w-md w-full mx-auto space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500 text-slate-950">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-pear text-richblack shadow-sm">
               <Dumbbell className="w-6 h-6" />
             </span>
             <div>
               <h1 className="text-2xl font-black tracking-tight">GetFit</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-semibold text-laurel">
                 Hit your daily protein. Master your lifts.
               </p>
             </div>
@@ -56,24 +56,24 @@ export function AuthPage() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-ceiling-card dark:bg-richcard border border-celeste dark:border-laurel/25 cursor-pointer"
           >
-            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {theme === "dark" ? <Sun className="w-5 h-5 text-pear" /> : <Moon className="w-5 h-5" />}
           </button>
         </div>
 
         <Card className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-celeste/60 dark:bg-richblack">
             <button
               type="button"
               onClick={() => {
                 setMode("register");
                 setError(null);
               }}
-              className={`min-h-[44px] rounded-lg text-sm font-semibold transition cursor-pointer ${
+              className={`min-h-[44px] rounded-xl text-sm font-extrabold transition cursor-pointer ${
                 mode === "register"
-                  ? "bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white"
-                  : "text-slate-500 dark:text-slate-400"
+                  ? "bg-pear text-richblack shadow-xs"
+                  : "text-laurel"
               }`}
             >
               Create Account
@@ -84,10 +84,10 @@ export function AuthPage() {
                 setMode("login");
                 setError(null);
               }}
-              className={`min-h-[44px] rounded-lg text-sm font-semibold transition cursor-pointer ${
+              className={`min-h-[44px] rounded-xl text-sm font-extrabold transition cursor-pointer ${
                 mode === "login"
-                  ? "bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white"
-                  : "text-slate-500 dark:text-slate-400"
+                  ? "bg-pear text-richblack shadow-xs"
+                  : "text-laurel"
               }`}
             >
               Sign In

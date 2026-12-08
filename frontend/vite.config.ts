@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: "GetFit",
         description:
           "Mobile-first gym and protein tracker with offline logging, exercise guides, and on-device form checks.",
-        theme_color: "#0f172a",
-        background_color: "#0f172a",
+        theme_color: "#061414",
+        background_color: "#061414",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /\/api\/v1\/exercises/,

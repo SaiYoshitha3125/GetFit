@@ -5,7 +5,6 @@ interface SegmentedProteinBarProps {
 
 /**
  * Protein-first segmented progress bar where each segment represents 10 g of protein.
- * Shows partial fill on the active segment and celebrates reaching or exceeding the goal.
  */
 export function SegmentedProteinBar({ currentG, goalG }: SegmentedProteinBarProps) {
   const safeGoal = Math.max(10, goalG);
@@ -17,14 +16,14 @@ export function SegmentedProteinBar({ currentG, goalG }: SegmentedProteinBarProp
     <div className="space-y-3" aria-label="Daily protein progress">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <div className="text-[11px] font-black uppercase tracking-widest text-laurel">
             Daily Protein
           </div>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-4xl font-black tracking-tight">
               {Math.round(currentG)}g
             </span>
-            <span className="text-base font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-base font-bold text-laurel">
               / {safeGoal}g
             </span>
           </div>
@@ -33,19 +32,17 @@ export function SegmentedProteinBar({ currentG, goalG }: SegmentedProteinBarProp
         <div className="text-right">
           {remaining > 0 ? (
             <>
-              <div className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                {remaining}g left
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-lg font-black">{remaining}g left</div>
+              <div className="text-xs font-semibold text-laurel">
                 {pct}% · 1 bar = 10g
               </div>
             </>
           ) : (
             <>
-              <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="inline-block px-2.5 py-0.5 rounded-full bg-pear text-richblack text-sm font-black">
                 Goal Hit!
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-semibold text-laurel mt-0.5">
                 +{Math.round(currentG - safeGoal)}g over · 1 bar = 10g
               </div>
             </>
@@ -70,12 +67,12 @@ export function SegmentedProteinBar({ currentG, goalG }: SegmentedProteinBarProp
             <div
               key={idx}
               data-testid="protein-segment"
-              className="h-4 rounded-sm bg-slate-200 dark:bg-slate-800 overflow-hidden"
+              className="h-4 rounded-sm bg-celeste dark:bg-richcard-elevated overflow-hidden"
               title={`${segmentStart + 10}g milestone`}
             >
               <div
                 className={`h-full transition-all duration-300 ${
-                  fillRatio >= 1 ? "bg-emerald-500" : "bg-emerald-400/80"
+                  fillRatio >= 1 ? "bg-pear" : "bg-pear/75"
                 }`}
                 style={{ width: `${Math.round(fillRatio * 100)}%` }}
               />
