@@ -168,3 +168,67 @@ export interface WeightLog {
   logged_date: string;
   logged_at: string;
 }
+
+export interface DetectedMealItem {
+  name: string;
+  portion_label: string;
+  protein_g: number;
+  calories: number;
+  carbs_g: number;
+  fat_g: number;
+  confidence: number;
+}
+
+export interface MealPhotoAnalysis {
+  items: DetectedMealItem[];
+  provider: string;
+  notes: string;
+  photo_stored: boolean;
+}
+
+export interface ProteinGapOption {
+  food_id: string | null;
+  food_name: string;
+  recommended_servings: number;
+  serving_label: string;
+  protein_g: number;
+  calories: number;
+  carbs_g: number;
+  fat_g: number;
+  diet_type: DietType;
+  from_user_history: boolean;
+  log_count: number;
+  reasoning: string;
+}
+
+export interface ProteinGapResponse {
+  date: string;
+  protein_logged_g: number;
+  protein_goal_g: number;
+  protein_remaining_g: number;
+  diet_type: DietType;
+  suggestions: ProteinGapOption[];
+}
+
+export interface AdaptiveGoalEvaluation {
+  should_adjust: boolean;
+  current_protein_g: number;
+  proposed_protein_g: number;
+  delta_g: number;
+  proposed_g_per_kg: number;
+  title: string;
+  reasoning: string;
+  suggestion: Suggestion | null;
+}
+
+export interface PlateauFinding {
+  exercise_id: string;
+  exercise_name: string;
+  primary_muscle: string;
+  stalled_sessions: number;
+  strategy: "deload" | "rep_range_change" | "variation" | string;
+  title: string;
+  reasoning: string;
+  suggested_variation: string | null;
+  suggestion_id: string | null;
+}

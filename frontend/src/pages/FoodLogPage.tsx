@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Trash2, Utensils } from "lucide-react";
+import { Camera, Plus, Trash2, Utensils } from "lucide-react";
 import { useSync } from "../context/SyncContext";
 import { apiFetch } from "../lib/api";
 import { getQueuedFoodLogs } from "../lib/db";
@@ -10,10 +10,16 @@ import { Button, Card, EmptyState, ErrorBanner, LoadingSkeleton } from "../compo
 interface FoodLogPageProps {
   refreshSignal: number;
   onOpenQuickLog: () => void;
+  onOpenPhotoMeal: () => void;
   onChanged: () => void;
 }
 
-export function FoodLogPage({ refreshSignal, onOpenQuickLog, onChanged }: FoodLogPageProps) {
+export function FoodLogPage({
+  refreshSignal,
+  onOpenQuickLog,
+  onOpenPhotoMeal,
+  onChanged,
+}: FoodLogPageProps) {
   const { isOnline } = useSync();
   const [selectedDate, setSelectedDate] = useState(todayIsoDate);
   const [logs, setLogs] = useState<FoodLog[]>([]);
@@ -92,12 +98,21 @@ export function FoodLogPage({ refreshSignal, onOpenQuickLog, onChanged }: FoodLo
           </p>
         </div>
 
-        <input
-          type="date"
-          value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
-          className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium"
-        />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenPhotoMeal}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer"
+          >
+            <Camera className="w-4 h-4" /> Snap
+          </button>
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium"
+          />
+        </div>
       </div>
 
       {error && <ErrorBanner message={error} onRetry={() => void loadLogs()} />}

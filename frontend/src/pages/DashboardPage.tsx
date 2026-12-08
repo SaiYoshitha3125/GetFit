@@ -14,14 +14,23 @@ import { todayIsoDate } from "../lib/goalCalculator";
 import type { DashboardData } from "../types/api";
 import { SegmentedProteinBar } from "../components/dashboard/SegmentedProteinBar";
 import { SevenDayChart } from "../components/dashboard/SevenDayChart";
+import { AdaptiveGoalCard } from "../components/dashboard/AdaptiveGoalCard";
+import { ProteinGapCard } from "../components/food/ProteinGapCard";
 import { Card, ErrorBanner, LoadingSkeleton } from "../components/ui/Primitives";
 
 interface DashboardPageProps {
   refreshSignal: number;
   onOpenQuickLog: () => void;
+  onOpenPhotoMeal: () => void;
+  onLogged: () => void;
 }
 
-export function DashboardPage({ refreshSignal, onOpenQuickLog }: DashboardPageProps) {
+export function DashboardPage({
+  refreshSignal,
+  onOpenQuickLog,
+  onOpenPhotoMeal,
+  onLogged,
+}: DashboardPageProps) {
   const { user } = useAuth();
   const { isOnline, refreshPendingCount } = useSync();
   const [data, setData] = useState<DashboardData | null>(null);
@@ -183,15 +192,39 @@ export function DashboardPage({ refreshSignal, onOpenQuickLog }: DashboardPagePr
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenQuickLog}
-              className="w-full min-h-[48px] rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Quick-Add Protein (2 Taps)
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onOpenQuickLog}
+                className="min-h-[48px] rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Quick-Add
+              </button>
+              <button
+                type="button"
+                onClick={onOpenPhotoMeal}
+                className="min-h-[48px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                Snap Meal
+              </button>
+            </div>
           </Card>
+
+          {/* Phase 2: Protein Gap Suggestions (when short on protein) */}
+          <ProteinGapCard
+            remainingG={data.protein_remaining_g}
+            refreshSignal={refreshSignal}
+            onLogged={onLogged}
+          />
+
+          {/* Phase 2: Weekly Adaptive Goal Check (approval-gated with reasoning) */}
+          <AdaptiveGoalCard
+            pendingSuggestion={
+              data.pending_suggestions.find((s) => s.type === "adaptive_goal") ?? null
+            }
+            onResolved={() => void loadDashboard()}
+          />
 
           {/* Hydration Tracker + Best Streak */}
           <Card className="space-y-3">

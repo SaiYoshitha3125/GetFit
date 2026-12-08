@@ -7,6 +7,7 @@ import { enqueueWeightLog } from "../lib/db";
 import { todayIsoDate } from "../lib/goalCalculator";
 import type { DietType, User } from "../types/api";
 import { Button, Card, ErrorBanner } from "../components/ui/Primitives";
+import { AdaptiveGoalCard } from "../components/dashboard/AdaptiveGoalCard";
 
 export function ProfilePage() {
   const { user, setUser, logout } = useAuth();
@@ -153,6 +154,9 @@ export function ProfilePage() {
           </Button>
         </form>
       </Card>
+
+      {/* Phase 2: Weekly Adaptive Goal Check */}
+      <AdaptiveGoalCard />
 
       {/* Body Weight Check-in */}
       <Card>
