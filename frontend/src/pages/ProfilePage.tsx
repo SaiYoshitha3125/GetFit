@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { LogOut, Scale, Target } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSync } from "../context/SyncContext";
-import { apiFetch, generateClientId } from "../lib/api";
+import { apiFetch, generateClientId, isStandaloneLocalMode } from "../lib/api";
 import { enqueueWeightLog } from "../lib/db";
 import { todayIsoDate } from "../lib/goalCalculator";
 import type { DietType, User } from "../types/api";
@@ -61,7 +61,7 @@ export function ProfilePage() {
       logged_date: todayIsoDate(),
     };
     try {
-      if (!isOnline) {
+      if (!isOnline && !isStandaloneLocalMode()) {
         await enqueueWeightLog({ ...payload, created_at: new Date().toISOString() });
         await refreshPendingCount();
         setMessage("Weight saved offline and queued for sync.");

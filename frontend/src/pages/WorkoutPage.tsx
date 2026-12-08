@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Camera, Dumbbell, Plus, Trash2, TrendingUp } from "lucide-react";
 import { useSync } from "../context/SyncContext";
-import { apiFetch, generateClientId } from "../lib/api";
+import { apiFetch, generateClientId, isStandaloneLocalMode } from "../lib/api";
 import { cacheExercises, enqueueWorkout, getCachedExercises } from "../lib/db";
 import type { Exercise, OverloadPoint, Workout } from "../types/api";
 import { Button, Card, EmptyState, ErrorBanner, LoadingSkeleton } from "../components/ui/Primitives";
@@ -51,7 +51,7 @@ export function WorkoutPage({ onOpenFormCheck }: { onOpenFormCheck: () => void }
         setChartExerciseId(exList[0].id);
       }
 
-      if (isOnline) {
+      if (isOnline || isStandaloneLocalMode()) {
         const wk = await apiFetch<Workout[]>("/api/v1/workouts?limit=15");
         setWorkouts(wk);
       }
@@ -70,7 +70,7 @@ export function WorkoutPage({ onOpenFormCheck }: { onOpenFormCheck: () => void }
   }, [loadInitial]);
 
   useEffect(() => {
-    if (!chartExerciseId || !isOnline) return;
+    if (!chartExerciseId || (!isOnline && !isStandaloneLocalMode())) return;
     apiFetch<OverloadPoint[]>(`/api/v1/workouts/overload/${chartExerciseId}`)
       .then(setOverloadPoints)
       .catch(() => setOverloadPoints([]));
@@ -125,7 +125,7 @@ export function WorkoutPage({ onOpenFormCheck }: { onOpenFormCheck: () => void }
     };
 
     try {
-      if (!isOnline) {
+      if (!isOnline && !isStandaloneLocalMode()) {
         await enqueueWorkout(workoutPayload);
         await refreshPendingCount();
       } else {

@@ -1,16 +1,23 @@
 import { Capacitor } from "@capacitor/core";
 import type { AuthResponse } from "../types/api";
+import { handleLocalApiRequest } from "./localEngine";
 
 const API_OVERRIDE_KEY = "getfit_api_base_url";
 const ACCESS_KEY = "getfit_access_token";
 const REFRESH_KEY = "getfit_refresh_token";
 
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 /**
- * Resolve the backend API origin:
- * 1. Explicit runtime override saved in localStorage (optional Settings override)
- * 2. Build-time VITE_API_BASE_URL (e.g. production HTTPS API or LAN IP)
- * 3. Inside Capacitor Android native app -> default to Android Emulator host loopback (10.0.2.2:8000)
- * 4. Standard web/PWA -> relative path "" (proxied by Vite in dev or same-origin in prod)
+ * Returns the explicit remote backend URL if configured via Settings or VITE_API_BASE_URL.
+ * Empty string means either relative web proxy or standalone on-device mode.
  */
 export function getApiBaseUrl(): string {
   const override = typeof localStorage !== "undefined" ? localStorage.getItem(API_OVERRIDE_KEY) : null;
@@ -21,10 +28,22 @@ export function getApiBaseUrl(): string {
   if (envUrl) {
     return envUrl.replace(/\/+$/, "");
   }
-  if (Capacitor.isNativePlatform()) {
-    return "http://10.0.2.2:8000";
-  }
   return "";
+}
+
+/**
+ * True when GetFit runs completely on-device without needing a remote FastAPI server:
+ * - Inside the native Android APK when no remote API Server URL is configured
+ * - Or when logged in with the local on-device session token
+ */
+export function isStandaloneLocalMode(): boolean {
+  const remoteUrl = getApiBaseUrl();
+  if (remoteUrl) return false;
+  if (Capacitor.isNativePlatform()) return true;
+  if (typeof localStorage !== "undefined" && localStorage.getItem(ACCESS_KEY) === "local-offline-token") {
+    return true;
+  }
+  return false;
 }
 
 export function setApiBaseUrlOverride(url: string): void {
@@ -33,15 +52,6 @@ export function setApiBaseUrlOverride(url: string): void {
     localStorage.setItem(API_OVERRIDE_KEY, cleaned);
   } else {
     localStorage.removeItem(API_OVERRIDE_KEY);
-  }
-}
-
-export class ApiError extends Error {
-  status: number;
-  constructor(message: string, status: number) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
   }
 }
 
@@ -64,7 +74,7 @@ export function clearTokens(): void {
 
 async function tryRefreshToken(): Promise<string | null> {
   const { refresh } = getStoredTokens();
-  if (!refresh) return null;
+  if (!refresh || refresh === "local-offline-refresh") return null;
   try {
     const resp = await fetch(`${getApiBaseUrl()}/api/v1/auth/refresh`, {
       method: "POST",
@@ -88,6 +98,11 @@ export async function apiFetch<T>(
   options: RequestInit = {},
   retryOnUnauthorized = true
 ): Promise<T> {
+  // Fast zero-network path: standalone on-device mode or browser offline.
+  if (isStandaloneLocalMode() || (typeof navigator !== "undefined" && !navigator.onLine)) {
+    return handleLocalApiRequest<T>(path, options);
+  }
+
   const { access } = getStoredTokens();
   const headers = new Headers(options.headers);
   if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
@@ -101,7 +116,8 @@ export async function apiFetch<T>(
   try {
     response = await fetch(`${getApiBaseUrl()}${path}`, { ...options, headers });
   } catch {
-    throw new ApiError("Network unavailable. Your log will be saved offline and synced later.", 0);
+    // Seamless offline resilience: if no backend is reachable, run on-device instead of failing!
+    return handleLocalApiRequest<T>(path, options);
   }
 
   if (response.status === 401 && retryOnUnauthorized) {

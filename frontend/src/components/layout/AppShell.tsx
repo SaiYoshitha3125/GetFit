@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useSync } from "../../context/SyncContext";
 import { useTheme } from "../../context/ThemeContext";
+import { isStandaloneLocalMode } from "../../lib/api";
 import { DisclaimerBanner } from "../ui/Primitives";
 
 export type NavTab = "dashboard" | "food" | "exercises" | "workouts" | "profile";
@@ -54,21 +55,27 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
-            {(!isOnline || pendingCount > 0) && (
-              <button
-                type="button"
-                onClick={() => void syncNow()}
-                disabled={!isOnline || syncing}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
-                title={isOnline ? "Tap to sync queued offline logs" : "Offline mode active"}
-              >
-                {isOnline ? (
-                  <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
-                ) : (
-                  <CloudOff className="w-3.5 h-3.5" />
-                )}
-                {!isOnline ? "Offline" : `${pendingCount} pending`}
-              </button>
+            {isStandaloneLocalMode() ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                On-Device
+              </span>
+            ) : (
+              (!isOnline || pendingCount > 0) && (
+                <button
+                  type="button"
+                  onClick={() => void syncNow()}
+                  disabled={!isOnline || syncing}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
+                  title={isOnline ? "Tap to sync queued offline logs" : "Offline mode active"}
+                >
+                  {isOnline ? (
+                    <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+                  ) : (
+                    <CloudOff className="w-3.5 h-3.5" />
+                  )}
+                  {!isOnline ? "Offline" : `${pendingCount} pending`}
+                </button>
+              )
             )}
 
             <button

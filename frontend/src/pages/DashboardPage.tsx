@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Droplets, Flame, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSync } from "../context/SyncContext";
-import { apiFetch, generateClientId } from "../lib/api";
+import { apiFetch, generateClientId, isStandaloneLocalMode } from "../lib/api";
 import {
   cacheDashboard,
   enqueueWaterLog,
@@ -65,7 +65,7 @@ export function DashboardPage({
     };
 
     try {
-      if (!isOnline) {
+      if (!isOnline && !isStandaloneLocalMode()) {
         const cached = await getCachedDashboard(today);
         if (cached) {
           setData(await mergeOfflineDelta(cached));
@@ -104,7 +104,7 @@ export function DashboardPage({
     // Optimistic UI update for crisp one-handed feedback.
     setData((prev) => (prev ? { ...prev, water_ml: prev.water_ml + amountMl } : prev));
     try {
-      if (!isOnline) {
+      if (!isOnline && !isStandaloneLocalMode()) {
         await enqueueWaterLog({ ...payload, created_at: new Date().toISOString() });
         await refreshPendingCount();
       } else {

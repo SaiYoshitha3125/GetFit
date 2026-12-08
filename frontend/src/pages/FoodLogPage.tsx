@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Camera, Plus, Trash2, Utensils } from "lucide-react";
 import { useSync } from "../context/SyncContext";
-import { apiFetch } from "../lib/api";
+import { apiFetch, isStandaloneLocalMode } from "../lib/api";
 import { getQueuedFoodLogs } from "../lib/db";
 import { todayIsoDate } from "../lib/goalCalculator";
 import type { FoodLog } from "../types/api";
@@ -48,7 +48,7 @@ export function FoodLogPage({
         pending_sync: true,
       }));
 
-      if (!isOnline) {
+      if (!isOnline && !isStandaloneLocalMode()) {
         setLogs(pendingItems);
         return;
       }

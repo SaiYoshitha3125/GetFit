@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Barcode, Plus, Search, Star, X } from "lucide-react";
-import { apiFetch, generateClientId } from "../../lib/api";
+import { apiFetch, generateClientId, isStandaloneLocalMode } from "../../lib/api";
 import {
   cacheFavorites,
   enqueueFoodLog,
@@ -52,7 +52,7 @@ export function QuickLogSheet({ open, onClose, onLogged }: QuickLogSheetProps) {
     const loadFavorites = async () => {
       const cached = await getCachedFavorites();
       if (cached.length) setFavorites(cached);
-      if (isOnline) {
+      if (isOnline || isStandaloneLocalMode()) {
         try {
           const fresh = await apiFetch<FoodSearchItem[]>("/api/v1/foods/favorites");
           setFavorites(fresh);
@@ -72,7 +72,7 @@ export function QuickLogSheet({ open, onClose, onLogged }: QuickLogSheetProps) {
       setSearching(true);
       setError(null);
       try {
-        if (!isOnline) {
+        if (!isOnline && !isStandaloneLocalMode()) {
           const cached = await getCachedFavorites();
           setResults(
             trimmed
@@ -128,7 +128,7 @@ export function QuickLogSheet({ open, onClose, onLogged }: QuickLogSheetProps) {
     };
 
     try {
-      if (!isOnline) {
+      if (!isOnline && !isStandaloneLocalMode()) {
         await enqueueFoodLog({ ...payload, created_at: new Date().toISOString() });
         await refreshPendingCount();
       } else {
@@ -213,7 +213,7 @@ export function QuickLogSheet({ open, onClose, onLogged }: QuickLogSheetProps) {
     const fat = Number(customFat) || 0;
 
     let createdId: string | null = null;
-    if (isOnline) {
+    if (isOnline || isStandaloneLocalMode()) {
       try {
         const created = await apiFetch<{ id: string }>("/api/v1/foods", {
           method: "POST",
