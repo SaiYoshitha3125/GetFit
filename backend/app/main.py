@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import app.models  # noqa: F401  Ensure all ORM models are registered on Base.metadata
 from app.config import get_settings
 from app.database import AsyncSessionLocal, Base, engine
-from app.routers import auth, dashboard, exercises, foods, workouts
+from app.routers import auth, dashboard, exercises, foods, intelligence, workouts
 from app.seeds.exercises_seed import seed_exercises
 from app.seeds.staples_seed import seed_staple_foods
 
@@ -44,6 +44,7 @@ app.include_router(dashboard.router)
 app.include_router(foods.router)
 app.include_router(exercises.router)
 app.include_router(workouts.router)
+app.include_router(intelligence.router)
 
 
 @app.get("/health", tags=["health"])
