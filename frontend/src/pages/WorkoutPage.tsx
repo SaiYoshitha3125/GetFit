@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Dumbbell, Plus, Trash2, TrendingUp } from "lucide-react";
+import { Camera, Dumbbell, Plus, Trash2, TrendingUp } from "lucide-react";
 import { useSync } from "../context/SyncContext";
 import { apiFetch, generateClientId } from "../lib/api";
 import { cacheExercises, enqueueWorkout, getCachedExercises } from "../lib/db";
 import type { Exercise, OverloadPoint, Workout } from "../types/api";
 import { Button, Card, EmptyState, ErrorBanner, LoadingSkeleton } from "../components/ui/Primitives";
+import { PlateauAlertCard } from "../components/workouts/PlateauAlertCard";
 
 interface DraftSet {
   client_id: string;
@@ -16,7 +17,7 @@ interface DraftSet {
   is_warmup: boolean;
 }
 
-export function WorkoutPage() {
+export function WorkoutPage({ onOpenFormCheck }: { onOpenFormCheck: () => void }) {
   const { isOnline, refreshPendingCount } = useSync();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -157,14 +158,26 @@ export function WorkoutPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-black tracking-tight">Workout Logger</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Log sets, reps, and load—works offline and tracks progressive overload per lift.
-        </p>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-black tracking-tight">Workout Logger</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Log sets, reps, and load—tracks progressive overload & detects plateaus.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenFormCheck}
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold shrink-0 cursor-pointer"
+        >
+          <Camera className="w-4 h-4" /> Form AI
+        </button>
       </div>
 
       {error && <ErrorBanner message={error} onRetry={() => void loadInitial()} />}
+
+      {/* Phase 2: Plateau Detection Alerts (3+ stalled sessions) */}
+      <PlateauAlertCard refreshKey={workouts.length} />
 
       {/* Active Session Builder */}
       <Card className="space-y-3.5">
