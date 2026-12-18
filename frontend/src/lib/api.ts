@@ -34,6 +34,7 @@ export function getApiBaseUrl(): string {
 /**
  * True when GetFit runs completely on-device without needing a remote FastAPI server:
  * - Inside the native Android APK when no remote API Server URL is configured
+ * - On static HTTPS hosts (e.g. Vercel / Netlify) when no VITE_API_BASE_URL is configured
  * - Or when logged in with the local on-device session token
  */
 export function isStandaloneLocalMode(): boolean {
@@ -42,6 +43,12 @@ export function isStandaloneLocalMode(): boolean {
   if (Capacitor.isNativePlatform()) return true;
   if (typeof localStorage !== "undefined" && localStorage.getItem(ACCESS_KEY) === "local-offline-token") {
     return true;
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host && host !== "localhost" && host !== "127.0.0.1") {
+      return true;
+    }
   }
   return false;
 }
@@ -141,6 +148,11 @@ export async function apiFetch<T>(
 
   if (response.status === 204) {
     return undefined as T;
+  }
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    // Static hosts rewrite unknown /api paths to index.html; fall back seamlessly to local engine.
+    return handleLocalApiRequest<T>(path, options);
   }
   return (await response.json()) as T;
 }
